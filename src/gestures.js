@@ -4,8 +4,8 @@
 export const CONFIG = {
   pinchOn: 0.42, // thumb-index gap / palm length that counts as a pinch
   pinchOff: 0.6, // must reopen past this before the next pinch
-  swipeWindow: 400, // ms
-  openDistance: 0.5, // palm lengths travelled down within the window
+  swipeWindow: 600, // ms; longer accepts slower swipes
+  openDistance: 0.3, // palm lengths travelled down within the window
   closeDistance: 0.8, // the same, upward; longer so aiming does not close the menu
   swipeCooldown: 900, // ms, so the hand's return stroke is not a second swipe
   lostGrace: 250, // ms of lost tracking or misread fingers tolerated (fast swipes blur the image)
@@ -29,6 +29,7 @@ export function readPose(landmarks, aspect, world) {
     palm,
     tip: p[8],
     gap: indexReaching ? dist(w[4], w[8]) / (dist(w[0], w[9]) || 1e-6) : Infinity,
+    indexOut: extended(8, 6),
     twoFingers: extended(8, 6) && extended(12, 10),
   };
 }
@@ -44,7 +45,7 @@ export class GestureEngine {
     this.trail = [];
     this.cooldownUntil = -Infinity;
     this.lastSeen = -Infinity;
-    this.lastTwoFingers = -Infinity;
+    this.lastPosed = -Infinity;
   }
 
   /**
@@ -72,10 +73,12 @@ export class GestureEngine {
       this.pinching = false;
     }
 
-    if (pose.twoFingers) this.lastTwoFingers = now;
-    if (this.pinching || now - this.lastTwoFingers > c.lostGrace || now < this.cooldownUntil) {
+    // Opening takes just the index finger. Closing takes two, since one is used for aiming.
+    const posed = swipe === 'down' ? pose.indexOut : pose.twoFingers;
+    if (posed) this.lastPosed = now;
+    if (this.pinching || now - this.lastPosed > c.lostGrace || now < this.cooldownUntil) {
       this.trail = [];
-    } else if (pose.twoFingers) {
+    } else if (posed) {
       this.trail.push({ ...pose.tip, t: now });
       this.trail = this.trail.filter((s) => now - s.t <= c.swipeWindow);
       const sign = swipe === 'down' ? 1 : -1;

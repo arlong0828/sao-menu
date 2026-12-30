@@ -39,9 +39,18 @@ test('lowering the hand first does not block the upward swipe', () => {
   assert.deepEqual(run(new GestureEngine(), frames, { swipe: 'up' }), ['swipe-up']);
 });
 
-test('one-finger, slow, and sideways movement is not a swipe', () => {
-  assert.deepEqual(run(new GestureEngine(), sweep(-0.2, 0.15, { middle: false })), []);
-  assert.deepEqual(run(new GestureEngine(), sweep(-0.2, 0.15, {}, 60)), []);
+test('one finger opens but does not close', () => {
+  assert.deepEqual(run(new GestureEngine(), sweep(0, 0.12, { middle: false })), ['swipe-down']);
+  assert.deepEqual(run(new GestureEngine(), sweep(0.15, -0.2, { middle: false }), { swipe: 'up' }), []);
+});
+
+test('a small, unhurried swipe opens', () => {
+  assert.deepEqual(run(new GestureEngine(), sweep(0, 0.08, {}, 18)), ['swipe-down']);
+});
+
+test('drift, sideways movement and a fist are not a swipe', () => {
+  assert.deepEqual(run(new GestureEngine(), sweep(0, 0.1, {}, 60)), []);
+  assert.deepEqual(run(new GestureEngine(), sweep(-0.2, 0.15, { fist: true })), []);
   const sideways = Array.from({ length: 8 }, (_, i) => hand({ x: i * 0.05, y: i * 0.04 }));
   assert.deepEqual(run(new GestureEngine(), sideways), []);
 });

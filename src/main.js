@@ -116,7 +116,7 @@ function step({ landmarks, world }, now) {
       ? settings.dwell
         ? '食指停在按鈕上，或拇指與食指捏合點選。兩指往上揮關閉選單'
         : '食指瞄準，拇指與食指捏合點選。兩指往上揮關閉選單'
-      : '伸出食指與中指，往下揮開啟選單';
+      : '伸出食指，往下滑開啟選單';
 }
 
 function loop(now) {
